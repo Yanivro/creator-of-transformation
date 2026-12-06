@@ -1,4 +1,4 @@
-/* Creator of Transformation — analytics with cookie consent: Google Analytics 4 + Microsoft Clarity
+/* Creator of Transformation — analytics with cookie notice: Google Analytics 4 + Microsoft Clarity + Meta pixel
    -------------------------------------------------------------------------------------
    Loads for every visitor unless they decline (opt-out). Choice is remembered in localStorage.
    Both IDs below are public (they ship in page source) — not secrets.
@@ -7,10 +7,14 @@
 (function () {
   var CLARITY_ID = 'zex25igh4d';        // Clarity project "Creator of Transformation"
   var GA4_ID     = 'G-3JSEBLZ3P5';       // GA4 property 564832110 "Creator of Transformation"
+  var META_PIXEL = '2610635822745629';   // Meta pixel "KENAZ Breathwork for Practitioners"
   var STORE_KEY  = 'creator_consent_v1';
 
   var gaOn      = /^G-[A-Z0-9]{6,}$/.test(GA4_ID);
   var clarityOn = /^[a-z0-9]{6,}$/i.test(CLARITY_ID);
+  var metaOn    = /^[0-9]{10,}$/.test(META_PIXEL);
+  /* site event -> Meta event (standard events use fbq('track'), the rest trackCustom) */
+  var META_EVENTS = { signup_open:'SignupOpen', signup_form_start:'SignupFormStart', signup_submit:'Lead', film_play:'FilmPlay' };
   var page = document.documentElement.getAttribute('data-page') || (location.pathname.split('/').pop() || 'index.html');
 
   window.dataLayer = window.dataLayer || [];
@@ -38,8 +42,21 @@
       })(window,document,"clarity","script",CLARITY_ID);
     }
 
+    if (metaOn) {
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', META_PIXEL);
+      fbq('track', 'PageView');
+    }
+
     function track(name, params){
       params = params || {};
+      if (metaOn && window.fbq && META_EVENTS[name]){
+        try { fbq(META_EVENTS[name] === 'Lead' ? 'track' : 'trackCustom', META_EVENTS[name], params); } catch(e){}
+      }
       if (gaOn) gtag('event', name, params);
       if (clarityOn && window.clarity){
         try {
@@ -91,6 +108,7 @@
   function stop(){
     try { window['ga-disable-' + GA4_ID] = true; } catch(e){}
     try { if (window.clarity) window.clarity('stop'); } catch(e){}
+    try { if (window.fbq) window.fbq('consent', 'revoke'); } catch(e){}
     window.track = function(){};
   }
   /* Analytics runs for every visitor unless they decline. The notice stays until they choose. */
@@ -132,7 +150,7 @@
       wrap.setAttribute('aria-label','Cookie consent');
       wrap.innerHTML =
         '<div class="kz-in">'+
-          '<p>We use cookies for analytics (Google Analytics and Microsoft Clarity) to understand how this page is used and improve it. You can decline at any time.</p>'+
+          '<p>We use cookies for analytics (Google Analytics, Microsoft Clarity and Meta) to understand how this page is used and improve it. You can decline at any time.</p>'+
           '<div class="kz-btns">'+
             '<button type="button" class="kz-no">Decline</button>'+
             '<button type="button" class="kz-yes">OK</button>'+
