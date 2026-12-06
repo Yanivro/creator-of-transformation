@@ -154,6 +154,14 @@
   }
 
   /* ============ MOMENTS ============ */
+  /* film under the hero */
+  .film{background:var(--surface)}
+  .film-grid{display:grid;grid-template-columns:1fr minmax(240px,340px);gap:clamp(32px,6vw,90px);align-items:center}
+  .film h2{margin-top:14px;max-width:16ch}
+  .film p{margin-top:18px;color:var(--muted);max-width:44ch}
+  .film-frame{border-radius:10px;overflow:hidden;background:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.18);aspect-ratio:9/16}
+  .film-frame video{display:block;width:100%;height:100%;object-fit:cover}
+  @media(max-width:760px){.film-grid{grid-template-columns:1fr}.film-frame{max-width:340px;width:100%;margin:0 auto}}
   .moments{background:var(--bg)}
   .moments-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,80px);align-items:center}
   .moments-photo{border-radius:2px;overflow:hidden;border:1px solid var(--border);background:#eceae4}
@@ -456,6 +464,22 @@
 </header>
 
 <main>
+
+<!-- ===================== 1a. FILM ===================== -->
+<section class="film" id="film" aria-label="Watch: Patricia and graduates on the training">
+  <div class="wrap">
+    <div class="film-grid">
+      <div>
+        <span class="eyebrow reveal">Watch · 2 minutes</span>
+        <h2 class="reveal">Hear it from Patricia and her graduates.</h2>
+        <p class="reveal d1">What the week covers, who it is for, and what people who trained with KENAZ took back into their own work.</p>
+      </div>
+      <div class="film-frame reveal d1">
+        <video id="course-film" controls playsinline preload="none" poster="video/course-film-poster.jpg"><source src="video/course-film.mp4" type="video/mp4" /></video>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ===================== 1b. MOMENTS ===================== -->
 <section class="moments" id="moments" aria-label="Moments you may recognise">
@@ -1070,6 +1094,15 @@ var FACTS = {
 })();
 </script>
 <script src="../assets/analytics.js"></script>
+<script>
+(function(){
+  var v=document.getElementById('course-film'); if(!v) return;
+  var played=false, done=false;
+  v.addEventListener('play',function(){ if(!played){played=true; if(window.track) window.track('film_play',{page:'breathwork'});} });
+  v.addEventListener('ended',function(){ if(!done){done=true; if(window.track) window.track('film_complete',{page:'breathwork'});} });
+})();
+</script>
+
 <script src="../assets/lightbox.js" defer></script>
 </body>
 </html>
