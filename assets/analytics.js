@@ -1,6 +1,6 @@
 /* Creator of Transformation — analytics with cookie consent: Google Analytics 4 + Microsoft Clarity
    -------------------------------------------------------------------------------------
-   Nothing loads until the visitor accepts. Choice is remembered in localStorage.
+   Loads for every visitor unless they decline (opt-out). Choice is remembered in localStorage.
    Both IDs below are public (they ship in page source) — not secrets.
    - Clarity:  clarity.microsoft.com → project → Settings → "Clarity project id"
    - GA4:      analytics.google.com → Admin → Data Streams → web stream → "Measurement ID"    */
@@ -86,14 +86,22 @@
   /* ---------- consent gate ---------- */
   var choice = null;
   try { choice = localStorage.getItem(STORE_KEY); } catch(e){}
-  if (choice === 'granted') initAnalytics();
-  else if (choice !== 'denied') showConsentBanner();
+  var started = false;
+  function start(){ if (started) return; started = true; initAnalytics(); }
+  function stop(){
+    try { window['ga-disable-' + GA4_ID] = true; } catch(e){}
+    try { if (window.clarity) window.clarity('stop'); } catch(e){}
+    window.track = function(){};
+  }
+  /* Analytics runs for every visitor unless they decline. The notice stays until they choose. */
+  if (choice !== 'denied') start();
+  if (choice !== 'granted' && choice !== 'denied') showConsentBanner();
 
   function decide(v){
     try { localStorage.setItem(STORE_KEY, v); } catch(e){}
     var el = document.getElementById('kz-consent');
     if (el && el.parentNode) el.parentNode.removeChild(el);
-    if (v === 'granted') initAnalytics();
+    if (v === 'granted') start(); else stop();
   }
   window.kenazSetConsent = decide;   // lets a "cookie settings" link re-trigger if you add one
 
@@ -124,10 +132,10 @@
       wrap.setAttribute('aria-label','Cookie consent');
       wrap.innerHTML =
         '<div class="kz-in">'+
-          '<p>We use cookies for analytics (Google Analytics and Microsoft Clarity) to understand how this page is used and improve it. Nothing is loaded until you choose.</p>'+
+          '<p>We use cookies for analytics (Google Analytics and Microsoft Clarity) to understand how this page is used and improve it. You can decline at any time.</p>'+
           '<div class="kz-btns">'+
             '<button type="button" class="kz-no">Decline</button>'+
-            '<button type="button" class="kz-yes">Accept</button>'+
+            '<button type="button" class="kz-yes">OK</button>'+
           '</div>'+
         '</div>';
       document.body.appendChild(wrap);
