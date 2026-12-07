@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="preload" as="image" href="video/breathing-poster.jpg" fetchpriority="high" />
 <script>document.documentElement.classList.add('js')</script>
 <style>
   :root{
@@ -131,7 +132,9 @@
   .hero-actions{display:flex;align-items:center;gap:16px 22px;flex-wrap:wrap;margin-top:2em}
   .hero .micro{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.78)}
   @media (max-width:700px){
-    .hero{padding-top:310px;padding-bottom:44px;align-items:flex-end}
+    .hero{min-height:0;padding-top:165px;padding-bottom:26px;align-items:flex-end}
+    .hero .sub{margin-top:.9em}
+    .hero-actions{margin-top:1.4em;gap:12px 22px}
     .hero .bg video{object-position:62% 50%}
     .hero::after{background:linear-gradient(to top,rgba(18,15,12,.94) 0%,rgba(18,15,12,.86) 52%,rgba(18,15,12,.58) 74%,rgba(18,15,12,.12) 90%),
                             linear-gradient(to bottom,rgba(18,15,12,.55),rgba(18,15,12,0) 14%)}
@@ -414,6 +417,7 @@
   .reveal{transition:opacity .9s var(--ease),transform .9s var(--ease)}
   .js .reveal{opacity:0;transform:translateY(20px)}
   .js .reveal.in{opacity:1;transform:none}
+  .js .hero .reveal{opacity:1;transform:none;transition:none}
   .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -450,13 +454,13 @@
   </div>
   <div class="hero-inner">
     <div class="hero-col">
-      <span class="eyebrow on-dark reveal">Breathwork for Practitioners · Chiang Mai</span>
-      <h1 class="reveal d1">50-Hour Functional Breathwork &amp; Pranayama Training</h1>
+      <span class="eyebrow on-dark reveal">For yoga teachers, therapists and coaches</span>
+      <h1 class="reveal d1">Bring breathwork into the work you already do.</h1>
       <div class="reveal d1"><span class="hero-tag"><span class="dot"></span><span><span data-fact="dates">11–18 January 2027</span> · La Tierra, Chiang Mai</span></span></div>
-      <p class="sub reveal d2">Learn to steady yourself with the breath, and give the people you work with tools to stay resilient and move through what comes up.</p>
+      <p class="sub reveal d2">A 50-hour training in functional breathwork and pranayama. One week in Chiang Mai with Patricia Udipti, founder of KENAZ.</p>
       <div class="hero-actions reveal d3">
-        <a class="btn btn-gold" href="#register" data-signup="hero" data-cta="Hero Reserve">Reserve your place <span class="arr">→</span></a>
-        <a class="btn btn-ghost" href="#curriculum" data-cta="Hero Curriculum">See the curriculum</a>
+        <a class="btn btn-gold" href="#film" data-cta="Hero Film">Watch the 2-minute film <span class="arr">↓</span></a>
+        <a class="btn btn-ghost" href="#register" data-signup="hero" data-cta="Hero Reserve">Reserve your place</a>
         <span class="micro">From <span data-fact="priceCourse">฿21,000</span></span>
       </div>
     </div>
@@ -552,7 +556,7 @@
       <p class="reveal">With a strong emphasis on trauma awareness, nervous system regulation and responsible facilitation, you will learn not only different breathing techniques but also when, why and how to use them.</p>
     </div>
     <div class="media reveal d2">
-      <video autoplay muted loop playsinline preload="none" poster="video/belly-poster.jpg" aria-hidden="true" tabindex="-1"><source src="video/belly-loop.webm" type="video/webm" /><source src="video/belly-loop.mp4" type="video/mp4" /></video>
+      <video data-lazy-loop muted loop playsinline preload="none" poster="video/belly-poster.jpg" aria-hidden="true" tabindex="-1"><source src="video/belly-loop.webm" type="video/webm" /><source src="video/belly-loop.mp4" type="video/mp4" /></video>
     </div>
   </div>
 </section>
@@ -585,7 +589,7 @@
 
 <!-- ===================== 6. A DAY ===================== -->
 <section class="dark" id="day">
-  <div class="vid-bg"><video autoplay muted loop playsinline preload="none" poster="video/water-poster.jpg" aria-hidden="true" tabindex="-1"><source src="video/water-loop.webm" type="video/webm" /><source src="video/water-loop.mp4" type="video/mp4" /></video></div>
+  <div class="vid-bg"><video data-lazy-loop muted loop playsinline preload="none" poster="video/water-poster.jpg" aria-hidden="true" tabindex="-1"><source src="video/water-loop.webm" type="video/webm" /><source src="video/water-loop.mp4" type="video/mp4" /></video></div>
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow on-dark reveal">A day in the training</span>
@@ -625,7 +629,7 @@
 
 <!-- ===================== 8. PRACTICE GALLERY ===================== -->
 <section class="dark vid-band" id="gallery-section" aria-label="Breath, taught in the body">
-  <div class="vid-bg"><video autoplay muted loop playsinline preload="none" poster="video/eyes-poster.jpg" aria-hidden="true" tabindex="-1"><source src="video/eyes-loop.webm" type="video/webm" /><source src="video/eyes-loop.mp4" type="video/mp4" /></video></div>
+  <div class="vid-bg"><video data-lazy-loop muted loop playsinline preload="none" poster="video/eyes-poster.jpg" aria-hidden="true" tabindex="-1"><source src="video/eyes-loop.webm" type="video/webm" /><source src="video/eyes-loop.mp4" type="video/mp4" /></video></div>
   <div class="wrap">
     <h2 class="reveal">Breath, taught in the body.</h2>
   </div>
@@ -953,6 +957,17 @@ var FACTS = {
     revealEls.forEach(function(el){ io.observe(el); });
     setTimeout(showAll, 4000); // safety net
   } else { showAll(); }
+
+  // ---- background loops below the hero play only once they are near the screen ----
+  (function(){
+    var loops = document.querySelectorAll('video[data-lazy-loop]');
+    if (!loops.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!('IntersectionObserver' in window)) { loops.forEach(function(v){ v.play().catch(function(){}); }); return; }
+    var vo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function(){}); } else { e.target.pause(); } });
+    }, {rootMargin:'300px 0px'});
+    loops.forEach(function(v){ vo.observe(v); });
+  })();
 
   // ---- anchor scroll with nav offset ----
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { document.querySelectorAll('video').forEach(function(v){ v.removeAttribute('autoplay'); v.pause(); }); }
