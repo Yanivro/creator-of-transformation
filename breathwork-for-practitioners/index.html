@@ -364,6 +364,10 @@
   .reg-card .btn{width:100%;margin-top:6px}
   .form-error{display:none;color:#a23d20;font-size:14.5px;margin-top:14px;text-align:center}
   .form-error.show{display:block}
+  .step-ind{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-text);font-weight:500;margin-bottom:12px}
+  #reg-form[data-step="1"] #step-2,#reg-form[data-step="2"] #step-1{display:none}
+  .step-note{font-size:13.5px;color:var(--muted);margin-top:12px;text-align:center}
+  .step-back{display:block;margin:16px auto 0;padding:6px 8px;background:none;border:0;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .fine{margin-top:18px;text-align:center;font-size:13.5px;color:var(--muted)}
   .fine a,.success a{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
   .success{display:none;text-align:center;padding:clamp(8px,2vw,24px) 0}
@@ -835,10 +839,12 @@
   <div class="dlg-scroll" id="dlg-scroll">
   <div class="reg-card">
     <div class="dlg-head" id="dlg-head">
-      <h2 id="signup-title">Tell us a little about you.</h2>
-      <p class="lead muted">It takes two minutes. Patricia or Yaniv will reply personally, usually within two days, with the next steps and payment details.</p>
+      <p class="step-ind" id="step-ind">Step 1 of 2</p>
+      <h2 id="signup-title">Reserve your place.</h2>
+      <p class="lead muted" id="signup-lead">Start with your contact details. Patricia or Yaniv will reply personally, usually within two days, with the next steps and payment details.</p>
     </div>
-    <form id="reg-form" action="https://formspree.io/f/mrevwwje" method="POST">
+    <form id="reg-form" action="https://formspree.io/f/xbgylkkv" method="POST" data-step="1">
+      <div id="step-1">
         <div class="field">
           <label for="f-name">Full name <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="f-name" name="name" autocomplete="name" required aria-required="true" aria-describedby="e-name" />
@@ -853,6 +859,10 @@
           <label for="f-wa">WhatsApp number with country code</label>
           <input type="tel" id="f-wa" name="whatsapp" autocomplete="tel" inputmode="tel" />
         </div>
+        <button class="btn btn-gold" type="button" id="step-next" data-cta="Register Continue"><span class="btn-label">Continue</span> <span class="arr">→</span></button>
+        <p class="step-note">We use these details only to reply to you about this training.</p>
+      </div>
+      <div id="step-2">
         <div class="field">
           <label for="f-work">What do you do? <span class="req" aria-hidden="true">*</span></label>
           <select id="f-work" name="work" required aria-required="true" aria-describedby="e-work">
@@ -860,10 +870,15 @@
             <option>Yoga teacher</option>
             <option>Therapist or coach</option>
             <option>Wellness practitioner</option>
-            <option>Business or other profession</option>
+            <option>Business or team leader</option>
             <option>Just curious</option>
+            <option>Other profession</option>
           </select>
           <p class="err-msg" id="e-work">Please choose one.</p>
+        </div>
+        <div class="field" id="work-other-field" hidden>
+          <label for="f-work-other">What is your profession?</label>
+          <input type="text" id="f-work-other" name="work_other" autocomplete="organization-title" />
         </div>
         <div class="field">
           <label for="f-want">What do you most want from this training?</label>
@@ -896,9 +911,13 @@
         </div>
         <input type="hidden" name="programme" value="Breathwork for Practitioners (50h), Jan 2027" />
         <input type="hidden" name="_subject" value="New registration: Breathwork for Practitioners (50h)" />
+        <input type="hidden" name="stage" value="Complete registration" />
+        <input type="hidden" name="ref" value="" />
         <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
         <button class="btn btn-gold" type="submit" data-cta="Register Submit"><span class="btn-label">Send my registration</span></button>
         <p class="form-error" id="form-error" role="alert">Something went wrong. Please try again, or email <a href="mailto:info@kenazportal.com">info@kenazportal.com</a>.</p>
+        <button type="button" class="step-back" id="step-back">← Back to my contact details</button>
+      </div>
       </form>
     <div class="success" id="success" role="status" tabindex="-1">
         <div class="seal" aria-hidden="true"><span class="chev deep"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12.5 4.5 6.5 12l6 7.5M19 4.5 13 12l6 7.5"/></svg></span></div>
@@ -988,7 +1007,7 @@ var FACTS = {
 
   // ---- registration form ----
   var form = document.getElementById('reg-form');
-  var ENDPOINT = 'https://formspree.io/f/mrevwwje';
+  var ENDPOINT = 'https://formspree.io/f/xbgylkkv';
   form.noValidate = true; // custom messages below; without JS the native required attributes still apply
   var btn = form.querySelector('button[type="submit"]');
   var btnLabel = btn.querySelector('.btn-label');
@@ -1002,18 +1021,83 @@ var FACTS = {
     if (input) { input.classList.toggle('invalid', bad); if (bad) input.setAttribute('aria-invalid','true'); else input.removeAttribute('aria-invalid'); }
     msg.classList.toggle('show', bad);
   }
-  function check(){
-    var first = null;
-    var name = form.elements.name, email = form.elements.email, work = form.elements.work;
-    var pkgs = form.querySelectorAll('input[name=package]');
-    var bad;
+  function check1(){
+    var first = null, bad;
+    var name = form.elements.name, email = form.elements.email;
     bad = !name.value.trim(); setErr(name,'e-name',bad); if (bad && !first) first = name;
     bad = !validEmail(email.value); setErr(email,'e-email',bad); if (bad && !first) first = email;
+    return first;
+  }
+  function check2(){
+    var first = null, bad;
+    var work = form.elements.work, pkgs = form.querySelectorAll('input[name=package]');
     bad = !work.value; setErr(work,'e-work',bad); if (bad && !first) first = work;
     var chosen = Array.prototype.some.call(pkgs, function(r){ return r.checked; });
     setErr(null,'e-pkg',!chosen); if (!chosen && !first) first = pkgs[0];
     return first;
   }
+
+  // ---- two steps: contact details first (saved on Continue), then the rest ----
+  var stepInd = document.getElementById('step-ind'), titleEl = document.getElementById('signup-title'), leadEl = document.getElementById('signup-lead');
+  var HEAD1 = {t: titleEl.textContent, l: leadEl.textContent};
+  var step = 1, step1Sent = '', lastField = '';
+  var ref = 'bfp-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  form.elements.ref.value = ref;
+  function setStep(n){
+    step = n; form.setAttribute('data-step', String(n));
+    stepInd.textContent = 'Step ' + n + ' of 2';
+    if (n === 2){
+      var firstName = form.elements.name.value.trim().split(/\s+/)[0];
+      titleEl.textContent = 'Thank you' + (firstName ? ', ' + firstName : '') + '. A few more questions.';
+      leadEl.textContent = 'These help us prepare for you. It takes about a minute.';
+    } else { titleEl.textContent = HEAD1.t; leadEl.textContent = HEAD1.l; }
+    scroller.scrollTop = 0;
+    var f = n === 2 ? form.elements.work : form.elements.name;
+    if (f) f.focus({preventScroll:true});
+  }
+  function saveStep1(){
+    // send the contact details straight away, so they are not lost if the person stops at step 2
+    var key = form.elements.email.value.trim().toLowerCase() + '|' + form.elements.whatsapp.value.trim();
+    if (key === step1Sent) return;
+    step1Sent = key;
+    var fd = new FormData();
+    fd.append('name', form.elements.name.value.trim());
+    fd.append('email', form.elements.email.value.trim());
+    fd.append('whatsapp', form.elements.whatsapp.value.trim());
+    fd.append('stage', 'Step 1 of 2: contact details only (not finished yet)');
+    fd.append('ref', ref);
+    fd.append('programme', form.elements.programme.value);
+    fd.append('_subject', 'Started registration (step 1 of 2): Breathwork for Practitioners (50h)');
+    try { fetch(ENDPOINT, {method:'POST', headers:{'Accept':'application/json'}, body:fd, keepalive:true}).catch(function(){ step1Sent = ''; }); } catch(e){ step1Sent = ''; }
+  }
+  function goNext(){
+    var bad = check1();
+    if (bad){ bad.focus(); return; }
+    if (form.elements._gotcha.value){ setStep(2); return; } // honeypot: send nothing
+    saveStep1();
+    if (window.track) window.track('signup_step1', {source: source});
+    setStep(2);
+  }
+  // "Other profession" opens a free-text box
+  var workSel = form.elements.work, otherField = document.getElementById('work-other-field'), otherInput = document.getElementById('f-work-other');
+  workSel.addEventListener('change', function(){
+    var on = workSel.value === 'Other profession';
+    otherField.hidden = !on;
+    if (on) otherInput.focus({preventScroll:true}); else otherInput.value = '';
+  });
+  document.getElementById('step-next').addEventListener('click', goNext);
+  document.getElementById('step-back').addEventListener('click', function(){ setStep(1); });
+  // one event per field, the first time it is filled in, so drop-off can be counted per question
+  var fieldSeen = {};
+  form.addEventListener('change', function(ev){
+    var n = ev.target && ev.target.name;
+    if (!n || n.charAt(0) === '_' || ev.target.type === 'hidden') return;
+    lastField = n;
+    if (fieldSeen[n] || !String(ev.target.value || '').trim()) return;
+    fieldSeen[n] = true;
+    if (window.track) window.track('signup_f_' + n, {source: source});
+  });
+  form.addEventListener('focusin', function(ev){ var n = ev.target && ev.target.name; if (n && n.charAt(0) !== '_') lastField = n; });
   form.addEventListener('focusin', function(){
     if (!started){ started = true; if (window.track) window.track('form_start', {page:'breathwork'}); }
   });
@@ -1024,8 +1108,9 @@ var FACTS = {
   form.addEventListener('change', onFormEdit);
   ['f-name','f-email','f-work'].forEach(function(id){
     var el = document.getElementById(id);
-    el.addEventListener('input', function(){ if (el.classList.contains('invalid')) check(); });
-    el.addEventListener('change', function(){ if (el.classList.contains('invalid')) check(); });
+    var recheck = id === 'f-work' ? check2 : check1;
+    el.addEventListener('input', function(){ if (el.classList.contains('invalid')) recheck(); });
+    el.addEventListener('change', function(){ if (el.classList.contains('invalid')) recheck(); });
   });
   form.querySelectorAll('input[name=package]').forEach(function(r){
     r.addEventListener('change', function(){ document.getElementById('e-pkg').classList.remove('show'); });
@@ -1044,7 +1129,9 @@ var FACTS = {
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
     if (sending) return;
-    var bad = check();
+    if (step === 1){ goNext(); return; } // Enter in the contact fields means Continue
+    if (check1()){ setStep(1); check1().focus(); return; }
+    var bad = check2();
     if (bad){ bad.focus(); return; }
     // honeypot: a bot filled the hidden field. Pretend success, send nothing.
     if (form.elements._gotcha.value){ showSuccess(); return; }
@@ -1080,7 +1167,7 @@ var FACTS = {
       document.body.classList.add('dlg-open'); document.documentElement.classList.add('dlg-open');
     }
     scroller.scrollTop = 0;
-    var first = submitted ? document.getElementById('success-title') : form.elements.name;
+    var first = submitted ? document.getElementById('success-title') : (step === 2 ? form.elements.work : form.elements.name);
     if (first) first.focus({preventScroll:true});
     if (window.track) window.track('signup_open', {source: source});
   }
@@ -1091,7 +1178,7 @@ var FACTS = {
   }
   dlg.addEventListener('close', function(){
     document.body.classList.remove('dlg-open'); document.documentElement.classList.remove('dlg-open');
-    if (!submitted && window.track) window.track('signup_close', {source: source, started: formStarted});
+    if (!submitted && window.track) window.track('signup_close', {source: source, started: formStarted, step: step, last_field: lastField || 'none'});
     if (opener && opener.focus) opener.focus({preventScroll:true});
     opener = null;
   });

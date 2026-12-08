@@ -14,7 +14,7 @@
   var clarityOn = /^[a-z0-9]{6,}$/i.test(CLARITY_ID);
   var metaOn    = /^[0-9]{10,}$/.test(META_PIXEL);
   /* site event -> Meta event (standard events use fbq('track'), the rest trackCustom) */
-  var META_EVENTS = { signup_open:'SignupOpen', signup_form_start:'SignupFormStart', signup_submit:'Lead', film_play:'FilmPlay' };
+  var META_EVENTS = { signup_open:'SignupOpen', signup_form_start:'SignupFormStart', signup_step1:'SignupStep1', signup_submit:'Lead', film_play:'FilmPlay' };
   var page = document.documentElement.getAttribute('data-page') || (location.pathname.split('/').pop() || 'index.html');
 
   window.dataLayer = window.dataLayer || [];
